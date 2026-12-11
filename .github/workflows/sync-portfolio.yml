@@ -11,13 +11,48 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Retrieve main portfolio
+      - name: Retrieve website repository
+        uses: actions/checkout@v4
+
+      - name: Retrieve master portfolio
         run: |
           curl --fail --location \
           https://raw.githubusercontent.com/MGC0918/MGC0918/master/README.md \
-          --output portfolio.md
+          --output /tmp/portfolio.md
 
-      - name: Verify portfolio content
+      - name: Synchronize portfolio sections
         run: |
-          test -s portfolio.md
-          echo "Portfolio retrieved successfully."
+          python <<'PY'
+          from pathlib import Path
+
+          master = Path("/tmp/portfolio.md").read_text(encoding="utf-8")
+          website = Path("README.md").read_text(encoding="utf-8")
+
+          sections = ["INTRO", "PROJECTS", "CONTACT"]
+
+          for section in sections:
+              start = f"<!-- SYNC:{section}:START -->"
+              end = f"<!-- SYNC:{section}:END -->"
+
+              for document in [master, website]:
+                  if document.count(start) != 1 or document.count(end) != 1:
+                      raise ValueError(f"Invalid markers: {section}")
+                  if document.index(start) >= document.index(end):
+                      raise ValueError(f"Incorrect marker order: {section}")
+
+              content = master.split(start, 1)[1].split(end, 1)[0]
+
+              before, remaining = website.split(start, 1)
+              after = remaining.split(end, 1)[1]
+
+              website = before + start + content + end + after
+
+              print(f"Successfully synchronized: {section}")
+
+          Path("README.md").write_text(website, encoding="utf-8")
+          PY
+
+      - name: Verify synchronized content
+        run: |
+          git diff -- README.md
+          echo "Portfolio synchronization completed."
