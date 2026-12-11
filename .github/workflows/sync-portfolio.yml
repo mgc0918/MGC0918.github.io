@@ -1,0 +1,23 @@
+name: Sync Portfolio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Retrieve main portfolio
+        run: |
+          curl --fail --location \
+          https://raw.githubusercontent.com/MGC0918/MGC0918/master/README.md \
+          --output portfolio.md
+
+      - name: Verify portfolio content
+        run: |
+          test -s portfolio.md
+          echo "Portfolio retrieved successfully."
