@@ -1,4 +1,4 @@
-# Michelle Thompson | Interactive Analytics Gallery
+## Data Analytics & Data Science Portfolio
 
 Welcome to my interactive analytics portfolio, showcasing
 the application of business analytics, data science,
